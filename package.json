@@ -1,0 +1,47 @@
+{
+  "name": "infono",
+  "version": "1.0.0",
+  "private": true,
+  "main": "expo-router/entry",
+  "scripts": {
+    "setup": "npm install --legacy-peer-deps && npx expo install --fix",
+    "start": "expo start",
+    "start:go": "expo start --go",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "typecheck": "tsc --noEmit",
+    "lint": "expo lint",
+    "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js",
+    "doctor": "npx expo-doctor"
+  },
+  "dependencies": {
+    "@react-native-async-storage/async-storage": "*",
+    "expo": "~58.0.0",
+    "expo-audio": "*",
+    "expo-constants": "*",
+    "expo-file-system": "*",
+    "expo-haptics": "*",
+    "expo-linking": "*",
+    "expo-router": "*",
+    "expo-splash-screen": "*",
+    "expo-status-bar": "*",
+    "expo-system-ui": "*",
+    "lucide-react-native": "*",
+    "react": "*",
+    "react-native": "*",
+    "react-native-gesture-handler": "*",
+    "react-native-reanimated": "*",
+    "react-native-safe-area-context": "*",
+    "react-native-screens": "*",
+    "react-native-svg": "*",
+    "react-native-worklets": "*",
+    "zustand": "^5.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "*",
+    "@types/react": "*",
+    "eslint": "^9.0.0",
+    "eslint-config-expo": "*",
+    "typescript": "*"
+  }
+}
