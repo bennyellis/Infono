@@ -1,3 +1,4 @@
+import { router, usePathname, type Href } from 'expo-router';
 import { Bluetooth, House, Layers, Settings } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -6,25 +7,31 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors, TAB_BAR_HEIGHT } from '../theme/tokens';
 import { haptic } from './haptics';
 
-const TABS: Record<string, { label: string; Icon: typeof House }> = {
-  index: { label: 'Home', Icon: House },
-  presets: { label: 'Presets', Icon: Layers },
-  devices: { label: 'Devices', Icon: Bluetooth },
-  settings: { label: 'Settings', Icon: Settings },
+const TABS: Record<string, { label: string; Icon: typeof House; href: Href }> = {
+  index: { label: 'Home', Icon: House, href: '/' },
+  presets: { label: 'Presets', Icon: Layers, href: '/presets' },
+  devices: { label: 'Devices', Icon: Bluetooth, href: '/devices' },
+  settings: { label: 'Settings', Icon: Settings, href: '/settings' },
 };
+const ORDER = ['index', 'presets', 'devices', 'settings'] as const;
+
+/** Which tab the current URL belongs to ('/' is Home). */
+function tabForPath(pathname: string): string {
+  const first = pathname.split('/').filter(Boolean)[0];
+  return first && first in TABS ? first : 'index';
+}
 
 interface TabRoute {
   key: string;
   name: string;
 }
 
-/** Minimal structural type of the props React Navigation passes to a custom tab bar. */
+/**
+ * Props React Navigation / Expo Router pass to a custom tab bar. Only used as a hint:
+ * navigation goes through expo-router so it keeps working across router versions.
+ */
 export interface TabBarProps {
-  state: { index: number; routes: TabRoute[] };
-  navigation: {
-    emit(e: { type: 'tabPress'; target: string; canPreventDefault: true }): { defaultPrevented: boolean };
-    navigate(name: string): void;
-  };
+  state?: { index: number; routes: TabRoute[] };
 }
 
 function TabItem({ route, focused, onPress }: { route: TabRoute; focused: boolean; onPress: () => void }) {
@@ -55,23 +62,26 @@ function TabItem({ route, focused, onPress }: { route: TabRoute; focused: boolea
 }
 
 /** Persistent bottom navigation: Home · Presets · Devices · Settings. */
-export function TabBar({ state, navigation }: TabBarProps) {
+export function TabBar(_props: TabBarProps) {
   const insets = useSafeAreaInsets();
+  const pathname = usePathname();
+  const active = tabForPath(pathname);
   return (
-    <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8), height: TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) }]}>
-      {state.routes.map((route, i) => {
-        const focused = state.index === i;
+    <View
+      style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8), height: TAB_BAR_HEIGHT + Math.max(insets.bottom, 8) }]}
+      accessibilityRole="tablist"
+    >
+      {ORDER.map((name) => {
+        const focused = active === name;
         return (
           <TabItem
-            key={route.key}
-            route={route}
+            key={name}
+            route={{ key: name, name }}
             focused={focused}
             onPress={() => {
-              const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-              if (!focused && !event.defaultPrevented) {
-                haptic('select');
-                navigation.navigate(route.name);
-              }
+              if (focused) return;
+              haptic('select');
+              router.navigate(TABS[name].href);
             }}
           />
         );
@@ -83,6 +93,8 @@ export function TabBar({ state, navigation }: TabBarProps) {
 const styles = StyleSheet.create({
   bar: {
     position: 'absolute',
+    zIndex: 50,
+    elevation: 20,
     left: 0,
     right: 0,
     bottom: 0,
