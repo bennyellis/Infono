@@ -37,3 +37,9 @@ python3 simulator/web/tests/e2e.py /tmp/infono-shots   # headless Chromium: audi
 
 The stereo monitoring downmix is not twelve-driver acoustics; ANC is a labelled conceptual model; host CPU figures describe this
 browser, not a headphone chipset; internal component placement is conceptual. Physical Device mode never fakes a connection.
+
+## Hosted copy
+
+A build is published at https://bennyellis.github.io/Infono/ (branch `gh-pages`). Because it is served over
+HTTPS, phone browsers allow the microphone there. Update it with `tools/publish_pages.sh`. Audio is processed
+on the device that opens the page; nothing is uploaded.
