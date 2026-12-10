@@ -19,8 +19,12 @@ npm run setup          # npm install, then `expo install --fix` pins every Expo 
 npm start              # opens Expo dev tools; scan the QR code with Expo Go (Android) or the Camera app (iOS)
 ```
 
-`npm run setup` is required on first install. `package.json` lists the Expo-managed packages without fixed versions on purpose:
-`expo install --fix` writes the exact versions that match SDK 58, which keeps everything mutually compatible.
+Versions in `package.json` are pinned to the Expo SDK 58 recommendations. `npm run setup` also runs `expo install --fix`, which
+corrects any patch-level drift; EAS cloud builds do the same through the `eas-build-post-install` script. `.npmrc` sets
+`legacy-peer-deps` so a minor peer range mismatch cannot block an install.
+
+Web: `npm run web` runs the app in a browser (useful for demos without a phone build). Haptics and the phone-side audio
+preview are not available on web.
 
 If `npm install` reports peer-dependency conflicts, install the SDK-matched versions directly:
 

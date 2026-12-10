@@ -13,7 +13,9 @@
       "bundleIdentifier": "com.infono.app",
       "buildNumber": "1",
       "infoPlist": {
-        "UIBackgroundModes": ["audio"],
+        "UIBackgroundModes": [
+          "audio"
+        ],
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -27,7 +29,11 @@
       }
     },
     "web": {
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "bundler": "metro",
+      "output": "single",
+      "backgroundColor": "#000000",
+      "name": "Infono"
     },
     "plugins": [
       "expo-router",
