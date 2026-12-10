@@ -95,7 +95,13 @@ struct PitchShifter {
     fw_zero(buf, sizeof(buf));
   }
   void reset() { fw_zero(buf, sizeof(buf)); phase = 0; offs[0] = offs[1] = 0; }
-  void configure(bool enabled, float semitones) {
+  void configure(bool enabled, float semitones, bool lowLatency = false) {
+    float g = (lowLatency ? 0.010f : 0.040f) * fs;
+    if (g != grain) {                       // switching modes: restart grains cleanly
+      grain = g; search = (float)(u32)((lowLatency ? 0.0015f : 0.005f) * fs);
+      corrLen = (u32)((lowLatency ? 0.0015f : 0.004f) * fs);
+      phase = 0; offs[0] = offs[1] = 0; prevBase[0] = 0; prevBase[1] = 0.5f * grain;
+    }
     ratio = (float)fw_pow(2.0, semitones / 12.0);
     wet.set(enabled && fw_absf(semitones) > 0.01f ? 1.f : 0.f);
   }

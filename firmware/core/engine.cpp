@@ -79,7 +79,7 @@ void Engine::configure_channel(int c) {
     s.eq.configure(g);
   }
   s.eqOn = eqOn;
-  s.pitch.configure(B(P_ENV_PITCH_ENABLE), P(P_ENV_PITCH_SEMITONES));
+  s.pitch.configure(B(P_ENV_PITCH_ENABLE), P(P_ENV_PITCH_SEMITONES), p.geti(ch_param(c, P_ENV_PITCH_MODE)) == 1);
   s.comp.configure(B(P_ENV_COMP_ENABLE), P(P_ENV_COMP_THRESHOLD), P(P_ENV_COMP_RATIO), P(P_ENV_COMP_ATTACK),
                    P(P_ENV_COMP_RELEASE), P(P_ENV_COMP_MAKEUP));
   s.reverb.configure(B(P_ENV_REVERB_ENABLE), P(P_ENV_REVERB_ROOM), P(P_ENV_REVERB_DECAY), P(P_ENV_REVERB_MIX));

@@ -94,3 +94,10 @@ change. Firmware image storage depends on the OTA scheme (document 09).
 Chipset, microphone count/positions, driver sizes and types, acoustic chambers, amplifier topology and power,
 crossover frequencies, battery capacity, encoder model. All are configurable or abstracted in firmware; none are
 specified by Infono yet.
+
+## Latency (hard requirement for the environmental path)
+
+Target ≤ 1 ms microphone-to-driver on the environmental (hear-through) path. The firmware itself adds 0 samples of
+latency on that path at default settings (measured; see `docs/LATENCY.md`). The selected hardware must therefore
+provide: low-latency ADC/DAC filter modes, and a DSP able to run the environmental path in 1–16-sample blocks.
+Status: requirement — **needs physical validation** on the engineering sample.

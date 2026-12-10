@@ -266,6 +266,42 @@ extern "C" infono_u32 infono_selftest(void* mem, infono_size size, infono_test_r
       c.add(ps.name, "Hz", f, expected * 0.995f, expected * 1.005f);
     }
   }
+  // 6b. Latency of the environmental (hear-through) path.
+  {
+    infono_instance* in = fresh(mem, size, fs);
+    Sig none; Meas warm; render(in, 0.05, 0.0, none, none, &warm);
+    Sig e; e.kind = 2; e.amp = 0.5f; e.right = false; Meas m;
+    render(in, 0.05, 0.0, e, none, &m, 100, 0);
+    u32 onset = 0; while (onset < m.capLen && fw_absf(gCap[onset]) < 1e-4f) ++onset;
+    c.add("Env path latency, default settings (impulse onset)", "samples", (float)onset, 0, 0);
+    u32 pk = 0; for (u32 i = 0; i < m.capLen; ++i) if (fw_absf(gCap[i]) > fw_absf(gCap[pk])) pk = i;
+    c.add("Env path impulse peak (crossover phase only)", "ms", 1000.f * pk / fs, 0, 0.5f);
+    XoverDesign d = XoverDesign::make(300, 3000, XO_LR4, true, fs);
+    double df = 5, r1, i1, r2, i2, sr1 = 0, si1 = 0, sr2 = 0, si2 = 0;
+    for (int b = 0; b < 3; ++b) { d.band_response(b, 1000 - df, fs, &r1, &i1); sr1 += r1; si1 += i1; d.band_response(b, 1000 + df, fs, &r2, &i2); sr2 += r2; si2 += i2; }
+    auto ang = [](double re, double im) { double a = 0; // atan2 via series-free method: use argument of complex number
+      double r = fw_sqrt(re * re + im * im); if (r == 0) return 0.0; double c0 = re / r, s0 = im / r;
+      // binary search angle in [-pi, pi]
+      double lo = -kPi, hi = kPi; for (int k = 0; k < 60; ++k) { a = 0.5 * (lo + hi); double s, c; fw_sincos(a, &s, &c);
+        if (c * s0 - s * c0 > 0) lo = a; else hi = a; } return a; };
+    double p1 = ang(sr1, si1), p2 = ang(sr2, si2), dp = p2 - p1; while (dp > kPi) dp -= kTwoPi; while (dp < -kPi) dp += kTwoPi;
+    c.add("Crossover group delay at 1 kHz (LR4 300 Hz / 3 kHz)", "ms", (float)(-dp / (kTwoPi * 2 * df) * 1000.0), 0, 0.5f);
+    setp(in, P_ENV_PITCH_ENABLE, 1); setp(in, P_ENV_PITCH_SEMITONES, 3);
+    Meas t0; render(in, 0.05, 0.0, none, none, &t0);
+    infono_telemetry t; infono_get_telemetry(in, &t);
+    c.add("Env pitch shift, low-latency mode (default): added latency", "ms", t.latency_ms, 0, 8);
+    setp(in, P_ENV_PITCH_MODE, 0); render(in, 0.05, 0.0, none, none, &t0); infono_get_telemetry(in, &t);
+    c.add("Env pitch shift, quality mode: added latency", "ms", t.latency_ms, 20, 30);
+  }
+  // 6c. Pitch accuracy in low-latency mode.
+  {
+    infono_instance* in = fresh(mem, size, fs);
+    setp(in, P_MUS_PITCH_ENABLE, 1); setp(in, P_MUS_PITCH_SEMITONES, 7); setp(in, P_MUS_PITCH_MODE, 1);
+    Sig u; u.kind = 1; u.freq = 440; u.amp = 0.2f; Sig none; Meas m;
+    render(in, 1.2, 0.2, none, u, &m, 101);
+    float expected = 440.f * (float)fw_pow(2.0, 7 / 12.0);
+    c.add("Pitch +7 st, low-latency mode (expect 659.3 Hz)", "Hz", peak_freq(gCap, m.capLen, fs, expected), expected * 0.99f, expected * 1.01f);
+  }
   // 7. Equalizer response.
   {
     infono_instance* in = fresh(mem, size, fs);

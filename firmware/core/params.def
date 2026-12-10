@@ -9,11 +9,14 @@
 // IDs MUST stay in ascending order (checked at compile time) and must never be
 // reused for a different meaning: they are part of the wire protocol.
 //
+// PITCH_MODE: 0 = quality (40 ms grain, ~25 ms latency), 1 = low latency (10 ms grain, ~7 ms latency).
+// The environmental channel defaults to low latency because its sound mixes with what leaks past the cushions.
+//
 // Flags: PERSIST  saved in device settings      PRESET  part of an audio preset
 //        ENG      engineering-only (hidden in consumer UI)
 //        BOOL / ENUM / INT  value kind          MOMENTARY  never persisted
 
-#define INFONO_CHANNEL_PARAMS(X, P, B, VOL)                                                              \
+#define INFONO_CHANNEL_PARAMS(X, P, B, VOL, PMODE)                                                              \
   X(P##_VOLUME,          B + 0x00, 0, 100, VOL, 1, PERSIST | PRESET | INT, "%", P)                       \
   X(P##_MUTE,            B + 0x01, 0, 1, 0, 1, MOMENTARY | BOOL, "", P)                                  \
   X(P##_INPUT_GAIN,      B + 0x02, -24, 24, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
@@ -30,6 +33,7 @@
   X(P##_EQ_GAIN_16K,     B + 0x1A, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
   X(P##_PITCH_ENABLE,    B + 0x20, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
   X(P##_PITCH_SEMITONES, B + 0x21, -12, 12, 0, 1, PERSIST | PRESET | INT, "st", P)                       \
+  X(P##_PITCH_MODE,      B + 0x22, 0, 1, PMODE, 1, PERSIST | PRESET | ENUM, "", P)                       \
   X(P##_PAN_ENABLE,      B + 0x30, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
   X(P##_PAN_BALANCE,     B + 0x31, -100, 100, 0, 1, PERSIST | PRESET | INT, "", P)                       \
   X(P##_REVERB_ENABLE,   B + 0x40, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
@@ -80,8 +84,8 @@
   X(BG_VOLUME,          0x0012, 0, 100, 35, 1, PERSIST | PRESET | INT, "%", GLOBAL)                      \
   X(BG_ROUTE,           0x0013, 0, 1, 0, 1, PERSIST | ENG | ENUM, "", GLOBAL)                            \
   X(CONVERSATION_MODE,  0x0020, 0, 1, 0, 1, MOMENTARY | BOOL, "", GLOBAL)                                \
-  INFONO_CHANNEL_PARAMS(X, ENV, 0x1000, 60)                                                              \
-  INFONO_CHANNEL_PARAMS(X, MUS, 0x2000, 75)                                                              \
+  INFONO_CHANNEL_PARAMS(X, ENV, 0x1000, 60, 1)                                                              \
+  INFONO_CHANNEL_PARAMS(X, MUS, 0x2000, 75, 0)                                                              \
   INFONO_XOVER_PARAMS(X, XO_ENV, 0x3000)                                                                 \
   INFONO_XOVER_PARAMS(X, XO_MUS, 0x3100)                                                                 \
   INFONO_DRIVER_PARAMS(X, DRV0_ENV_L_LOW,  0x4000)                                                       \
