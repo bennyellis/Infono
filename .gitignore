@@ -16,3 +16,8 @@ yarn-error.*
 .DS_Store
 expo-env.d.ts
 .test-build/
+
+# firmware / simulator builds
+firmware/build/
+/tmp-*
+*.test-build/

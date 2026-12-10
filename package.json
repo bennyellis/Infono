@@ -14,7 +14,10 @@
     "test": "tsc -p tests/tsconfig.json && node --test .test-build/tests/*.test.js",
     "doctor": "npx expo-doctor",
     "web": "expo start --web",
-    "eas-build-post-install": "npx expo install --check || npx expo install --fix"
+    "eas-build-post-install": "npx expo install --check || npx expo install --fix",
+    "test:firmware": "cmake -S firmware -B firmware/build -DCMAKE_BUILD_TYPE=Release && cmake --build firmware/build && firmware/build/infono_tests firmware/build/test-results.json",
+    "build:wasm": "platforms/wasm/build.sh",
+    "test:protocol": "esbuild tests/protocol/firmware-integration.test.ts --bundle --platform=node --format=cjs --outfile=.test-build/protocol.test.cjs --log-level=error && node --test .test-build/protocol.test.cjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -46,6 +49,7 @@
     "@types/react": "^19.0.0",
     "eslint": "^9.0.0",
     "eslint-config-expo": "*",
-    "typescript": "~5.9.2"
+    "typescript": "~5.9.2",
+    "esbuild": "^0.25.0"
   }
 }

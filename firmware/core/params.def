@@ -1,0 +1,114 @@
+// Infono parameter registry — the single source of truth for every controllable
+// firmware parameter. Used by the firmware (validation, persistence, presets,
+// capability reporting), the protocol, the code generator for the TypeScript
+// app/simulator, and the generated manufacturer documentation.
+//
+//   X(NAME, ID, MIN, MAX, DEFAULT, STEP, FLAGS, UNIT, GROUP)
+//
+// STEP 0 = continuous, otherwise values are rounded to multiples of STEP.
+// IDs MUST stay in ascending order (checked at compile time) and must never be
+// reused for a different meaning: they are part of the wire protocol.
+//
+// Flags: PERSIST  saved in device settings      PRESET  part of an audio preset
+//        ENG      engineering-only (hidden in consumer UI)
+//        BOOL / ENUM / INT  value kind          MOMENTARY  never persisted
+
+#define INFONO_CHANNEL_PARAMS(X, P, B, VOL)                                                              \
+  X(P##_VOLUME,          B + 0x00, 0, 100, VOL, 1, PERSIST | PRESET | INT, "%", P)                       \
+  X(P##_MUTE,            B + 0x01, 0, 1, 0, 1, MOMENTARY | BOOL, "", P)                                  \
+  X(P##_INPUT_GAIN,      B + 0x02, -24, 24, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_ENABLE,       B + 0x10, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_EQ_GAIN_31,      B + 0x11, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_62,      B + 0x12, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_125,     B + 0x13, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_250,     B + 0x14, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_500,     B + 0x15, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_1K,      B + 0x16, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_2K,      B + 0x17, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_4K,      B + 0x18, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_8K,      B + 0x19, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_EQ_GAIN_16K,     B + 0x1A, -12, 12, 0, 0.5, PERSIST | PRESET, "dB", P)                           \
+  X(P##_PITCH_ENABLE,    B + 0x20, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_PITCH_SEMITONES, B + 0x21, -12, 12, 0, 1, PERSIST | PRESET | INT, "st", P)                       \
+  X(P##_PAN_ENABLE,      B + 0x30, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_PAN_BALANCE,     B + 0x31, -100, 100, 0, 1, PERSIST | PRESET | INT, "", P)                       \
+  X(P##_REVERB_ENABLE,   B + 0x40, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_REVERB_ROOM,     B + 0x41, 0, 100, 40, 1, PERSIST | PRESET | INT, "%", P)                        \
+  X(P##_REVERB_DECAY,    B + 0x42, 0.1, 10, 1.4, 0.1, PERSIST | PRESET, "s", P)                          \
+  X(P##_REVERB_MIX,      B + 0x43, 0, 100, 20, 1, PERSIST | PRESET | INT, "%", P)                        \
+  X(P##_COMP_ENABLE,     B + 0x50, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_COMP_THRESHOLD,  B + 0x51, -60, 0, -18, 0.5, PERSIST | PRESET, "dB", P)                          \
+  X(P##_COMP_RATIO,      B + 0x52, 1, 20, 3, 0.1, PERSIST | PRESET, "x", P)                              \
+  X(P##_COMP_ATTACK,     B + 0x53, 0.1, 100, 10, 0.1, PERSIST | PRESET, "ms", P)                         \
+  X(P##_COMP_RELEASE,    B + 0x54, 10, 1000, 120, 1, PERSIST | PRESET, "ms", P)                          \
+  X(P##_COMP_MAKEUP,     B + 0x55, 0, 24, 3, 0.5, PERSIST | PRESET, "dB", P)                             \
+  X(P##_GATE_ENABLE,     B + 0x60, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_GATE_THRESHOLD,  B + 0x61, -80, 0, -50, 0.5, PERSIST | PRESET, "dB", P)                          \
+  X(P##_GATE_ATTACK,     B + 0x62, 0.1, 50, 2, 0.1, PERSIST | PRESET, "ms", P)                           \
+  X(P##_GATE_HOLD,       B + 0x63, 0, 500, 50, 1, PERSIST | PRESET, "ms", P)                             \
+  X(P##_GATE_RELEASE,    B + 0x64, 10, 1000, 150, 1, PERSIST | PRESET, "ms", P)                          \
+  X(P##_HPF_ENABLE,      B + 0x70, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_HPF_FREQ,        B + 0x71, 20, 1000, 80, 1, PERSIST | PRESET, "Hz", P)                           \
+  X(P##_LPF_ENABLE,      B + 0x72, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", P)                           \
+  X(P##_LPF_FREQ,        B + 0x73, 1000, 20000, 18000, 10, PERSIST | PRESET, "Hz", P)                    \
+  X(P##_LIMIT_ENABLE,    B + 0x80, 0, 1, 1, 1, PERSIST | ENG | BOOL, "", P)                              \
+  X(P##_LIMIT_CEILING,   B + 0x81, -24, 0, -1, 0.1, PERSIST | ENG, "dB", P)
+
+#define INFONO_XOVER_PARAMS(X, P, B)                                                                     \
+  X(P##_LOW_FREQ,   B + 0x00, 80, 1000, 300, 1, PERSIST | ENG, "Hz", P)                                  \
+  X(P##_HIGH_FREQ,  B + 0x01, 1000, 12000, 3000, 10, PERSIST | ENG, "Hz", P)                             \
+  X(P##_SLOPE,      B + 0x02, 0, 1, 1, 1, PERSIST | ENG | ENUM, "", P)                                   \
+  X(P##_PHASE_COMP, B + 0x03, 0, 1, 1, 1, PERSIST | ENG | BOOL, "", P)
+
+#define INFONO_DRIVER_PARAMS(X, P, B)                                                                    \
+  X(P##_GAIN,       B + 0x0, -24, 12, 0, 0.1, PERSIST | ENG, "dB", DRV)                                  \
+  X(P##_DELAY,      B + 0x1, 0, 10000, 0, 1, PERSIST | ENG, "us", DRV)                                   \
+  X(P##_POLARITY,   B + 0x2, 0, 1, 0, 1, PERSIST | ENG | BOOL, "", DRV)                                  \
+  X(P##_MUTE,       B + 0x3, 0, 1, 0, 1, MOMENTARY | ENG | BOOL, "", DRV)                                \
+  X(P##_SOLO,       B + 0x4, 0, 1, 0, 1, MOMENTARY | ENG | BOOL, "", DRV)                                \
+  X(P##_PHASE_FREQ, B + 0x5, 0, 20000, 0, 1, PERSIST | ENG, "Hz", DRV)                                   \
+  X(P##_LIMIT,      B + 0x6, -24, 0, -0.5, 0.1, PERSIST | ENG, "dB", DRV)
+
+#define INFONO_PARAMS(X)                                                                                 \
+  X(ANC_ENABLE,         0x0001, 0, 1, 1, 1, PERSIST | PRESET | BOOL, "", GLOBAL)                         \
+  X(ANC_MODEL_DEPTH,    0x0002, 0, 40, 25, 0.5, PERSIST | ENG, "dB", GLOBAL)                             \
+  X(ANC_MODEL_DELAY,    0x0003, 0, 200, 30, 1, PERSIST | ENG, "us", GLOBAL)                              \
+  X(ANC_MODEL_MISMATCH, 0x0004, 0, 6, 0.5, 0.1, PERSIST | ENG, "dB", GLOBAL)                             \
+  X(ANC_MODEL_PASSIVE,  0x0005, 0, 40, 15, 0.5, PERSIST | ENG, "dB", GLOBAL)                             \
+  X(BG_ENABLE,          0x0010, 0, 1, 0, 1, PERSIST | PRESET | BOOL, "", GLOBAL)                         \
+  X(BG_TYPE,            0x0011, 0, 7, 1, 1, PERSIST | PRESET | ENUM, "", GLOBAL)                         \
+  X(BG_VOLUME,          0x0012, 0, 100, 35, 1, PERSIST | PRESET | INT, "%", GLOBAL)                      \
+  X(BG_ROUTE,           0x0013, 0, 1, 0, 1, PERSIST | ENG | ENUM, "", GLOBAL)                            \
+  X(CONVERSATION_MODE,  0x0020, 0, 1, 0, 1, MOMENTARY | BOOL, "", GLOBAL)                                \
+  INFONO_CHANNEL_PARAMS(X, ENV, 0x1000, 60)                                                              \
+  INFONO_CHANNEL_PARAMS(X, MUS, 0x2000, 75)                                                              \
+  INFONO_XOVER_PARAMS(X, XO_ENV, 0x3000)                                                                 \
+  INFONO_XOVER_PARAMS(X, XO_MUS, 0x3100)                                                                 \
+  INFONO_DRIVER_PARAMS(X, DRV0_ENV_L_LOW,  0x4000)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV1_ENV_L_MID,  0x4010)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV2_ENV_L_HIGH, 0x4020)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV3_ENV_R_LOW,  0x4030)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV4_ENV_R_MID,  0x4040)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV5_ENV_R_HIGH, 0x4050)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV6_MUS_L_LOW,  0x4060)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV7_MUS_L_MID,  0x4070)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV8_MUS_L_HIGH, 0x4080)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV9_MUS_R_LOW,  0x4090)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV10_MUS_R_MID, 0x40A0)                                                       \
+  INFONO_DRIVER_PARAMS(X, DRV11_MUS_R_HIGH,0x40B0)                                                       \
+  X(SAFE_MAX_ENV_VOLUME,  0x5000, 0, 100, 100, 1, PERSIST | INT, "%", SAFETY)                            \
+  X(SAFE_MAX_MUS_VOLUME,  0x5001, 0, 100, 100, 1, PERSIST | INT, "%", SAFETY)                            \
+  X(SAFE_SUDDEN_SOUND,    0x5002, 0, 1, 1, 1, PERSIST | BOOL, "", SAFETY)                                \
+  X(SAFE_FEEDBACK_PROTECT,0x5003, 0, 1, 1, 1, PERSIST | BOOL, "", SAFETY)                                 \
+  X(MON_GAIN,             0x5010, -60, 0, -12, 0.5, PERSIST, "dB", SAFETY)                               \
+  X(MON_EMERGENCY_MUTE,   0x5011, 0, 1, 0, 1, MOMENTARY | BOOL, "", SAFETY)                              \
+  X(MON_LIVE_MIC,         0x5012, 0, 1, 0, 1, MOMENTARY | BOOL, "", SAFETY)                              \
+  X(MON_LIMIT_CEILING,    0x5013, -24, 0, -1, 0.1, PERSIST | ENG, "dB", SAFETY)                          \
+  X(DIAL_SENSITIVITY,     0x6000, 0, 2, 1, 1, PERSIST | ENUM, "", DIAL)                                  \
+  X(DIAL_L_SINGLE,        0x6001, 0, 10, 0, 1, PERSIST | ENUM, "", DIAL)                                 \
+  X(DIAL_L_DOUBLE,        0x6002, 0, 10, 1, 1, PERSIST | ENUM, "", DIAL)                                 \
+  X(DIAL_L_LOCK,          0x6003, 0, 3, 0, 1, PERSIST | ENUM, "", DIAL)                                  \
+  X(DIAL_R_SINGLE,        0x6004, 0, 10, 0, 1, PERSIST | ENUM, "", DIAL)                                 \
+  X(DIAL_R_DOUBLE,        0x6005, 0, 10, 2, 1, PERSIST | ENUM, "", DIAL)                                 \
+  X(DIAL_R_LOCK,          0x6006, 0, 3, 0, 1, PERSIST | ENUM, "", DIAL)                                  \
+  X(DIAL_DOUBLE_WINDOW,   0x6007, 150, 800, 350, 10, PERSIST | ENG, "ms", DIAL)
