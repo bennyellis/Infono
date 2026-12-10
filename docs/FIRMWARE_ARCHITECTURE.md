@@ -115,3 +115,9 @@ Physical ANC performance, real twelve-driver acoustics, microphone directionalit
 CPU load, battery life, thermal behaviour, wireless reliability, fit/comfort, manufacturing feasibility.
 These need a physical prototype. ANC in the simulator is a clearly labelled conceptual model
 (`ANC_MODEL_*` parameters, `anc_model_atten_db` telemetry) — not a measurement.
+
+## Related documents
+
+- Manufacturer documentation: [manufacturer/documentation/](../manufacturer/documentation/README.md)
+- Embedded porting guide: [platforms/embedded/README.md](../platforms/embedded/README.md)
+- Hardware roadmap: [ROADMAP_HARDWARE.md](ROADMAP_HARDWARE.md)

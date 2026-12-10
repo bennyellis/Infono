@@ -27,6 +27,11 @@ export interface BatteryState {
   /** 0 … 100 */
   level: number;
   charging: boolean;
+  /**
+   * false when the device cannot report a battery (the virtual / remote firmware simulator).
+   * The UI then shows "not available" instead of a number. Absent = known.
+   */
+  known?: boolean;
 }
 
 export type DialSide = 'left' | 'right';

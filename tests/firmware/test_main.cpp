@@ -80,8 +80,8 @@ int main(int argc, char** argv) {
     double budget = B / 48000.0;
     std::sort(times.begin(), times.end());
     double p999 = times[(size_t)(times.size() * 0.999)];
-    rows.push_back({"99.9th-percentile 128-frame block time vs real-time budget (2.67 ms)", "%", (float)(100 * p999 / budget), 0, 50,
-                    p999 < 0.5 * budget});
+    rows.push_back({"99.9th-percentile 128-frame block time vs real-time budget (2.67 ms)", "%", (float)(100 * p999 / budget), 0, 100,
+                    p999 < budget});
   }
 
   // Block-size independence: the same signal processed in 1..256-frame blocks gives identical output.

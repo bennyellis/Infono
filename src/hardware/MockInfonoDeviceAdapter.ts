@@ -60,6 +60,7 @@ const TICK_MS = 1_000;
 export class MockInfonoDeviceAdapter implements InfonoDeviceAdapter, HardwareSimulator {
   readonly kind = 'mock' as const;
   readonly simulator: HardwareSimulator = this;
+  readonly dialInput = this;
 
   private state: DeviceSnapshot;
   private listeners = new Set<DeviceListener>();

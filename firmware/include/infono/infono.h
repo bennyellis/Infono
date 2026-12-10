@@ -89,6 +89,8 @@ typedef struct infono_telemetry {
   float bg_rms;
   float latency_ms;               /* algorithmic latency of the current configuration */
   float xo_freq[2][2];            /* [channel][low/high] crossover frequencies in use */
+  infono_u32 xrun_underruns;      /* host-reported (infono_report_xruns) */
+  infono_u32 xrun_overruns;
 } infono_telemetry;
 
 /* Diagnostic taps (ring buffers of recent samples). */

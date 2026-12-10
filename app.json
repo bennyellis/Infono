@@ -16,7 +16,9 @@
         "UIBackgroundModes": [
           "audio"
         ],
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSMicrophoneUsageDescription": "Infono uses the microphone as the environmental channel of the virtual Infono device. Audio is processed on this phone and is never uploaded.",
+        "NSLocalNetworkUsageDescription": "Infono connects to the Infono desktop simulator on your local network when you choose Remote desktop simulator mode."
       }
     },
     "android": {
@@ -26,7 +28,11 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/adaptive-icon.png",
         "backgroundColor": "#000000"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "favicon": "./assets/images/favicon.png",
@@ -46,7 +52,12 @@
           "backgroundColor": "#000000"
         }
       ],
-      "expo-audio"
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Infono uses the microphone as the environmental channel of the virtual Infono device. Audio is processed on this phone and is never uploaded."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": false

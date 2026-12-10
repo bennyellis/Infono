@@ -55,6 +55,8 @@ struct Device {
   bool settingsDirty, presetsDirty;
   u32 lastChangeMs, nowMs;
   u32 storageErrors;
+  u32 lastBatteryMs;
+  u8 lastBatteryLevel, lastBatteryCharging;
   // scratch
   u8 tx[proto::kMaxFrame];
   u8 payload[proto::kMaxPayload];

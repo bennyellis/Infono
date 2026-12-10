@@ -1,13 +1,14 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { FlaskConical, RotateCcw, TriangleAlert } from 'lucide-react-native';
+import { FlaskConical, RotateCcw, TerminalSquare, TriangleAlert } from 'lucide-react-native';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { useDialogs } from '../../src/components/Dialogs';
 import { SubHeader } from '../../src/components/Header';
 import { ListRow } from '../../src/components/ListRow';
-import { Card, Divider, Note, SectionLabel } from '../../src/components/primitives';
+import { Card, Divider, Note, SectionLabel, Toggle } from '../../src/components/primitives';
 import { Screen } from '../../src/components/Screen';
-import { HARDWARE_MODE } from '../../src/hardware';
+import { DEVICE_MODE_LABELS, setDeviceMode } from '../../src/hardware';
+import { useDeviceMode } from '../../src/hardware/useDeviceMode';
 import { useApp } from '../../src/state';
 import { colors, space } from '../../src/theme/tokens';
 import { LANGUAGES } from '../../src/features/settings/constants';
@@ -21,12 +22,14 @@ export default function GeneralSettings() {
   const resetting = useApp((s) => !!s.busy.factoryReset);
   const { choose, confirm, requirePin } = useDialogs();
   const appVersion = Constants.expoConfig?.version ?? '1.0.0';
+  const mode = useDeviceMode((s) => s.mode);
+  const engineering = useDeviceMode((s) => s.engineering);
   const lang = LANGUAGES.find((l) => l.value === behavior.promptLanguage)?.label ?? 'English';
 
   const info: [string, string][] = [
     ['App version', appVersion],
     ['Platform', `${Platform.OS === 'ios' ? 'iOS' : Platform.OS === 'android' ? 'Android' : Platform.OS} ${String(Platform.Version)}`],
-    ['Hardware mode', HARDWARE_MODE === 'mock' ? 'Simulated (no Bluetooth)' : 'Bluetooth'],
+    ['Device mode', DEVICE_MODE_LABELS[mode].title],
   ];
   const deviceInfo: [string, string][] = device
     ? [
@@ -128,19 +131,33 @@ export default function GeneralSettings() {
         />
       </Card>
 
-      {__DEV__ ? (
-        <>
-          <SectionLabel>Developer</SectionLabel>
-          <Card padded={false} style={styles.card}>
+      <SectionLabel>Developer</SectionLabel>
+      <Card padded={false} style={styles.card}>
+        <ListRow
+          icon={<TerminalSquare size={20} color={colors.text} />}
+          title="Engineering mode"
+          subtitle="Protocol inspector, firmware telemetry and the simulator's engineering view."
+          chevron={false}
+          right={<Toggle value={engineering} label="Engineering mode" onChange={(v) => setDeviceMode({ engineering: v })} />}
+        />
+        {engineering ? (
+          <>
+            <Divider inset={44} />
+            <ListRow icon={<TerminalSquare size={20} color={colors.text} />} title="Open engineering" onPress={() => router.push('/engineering')} />
+          </>
+        ) : null}
+        {__DEV__ ? (
+          <>
+            <Divider inset={44} />
             <ListRow
               icon={<FlaskConical size={20} color={colors.text} />}
               title="Hardware simulator"
-              subtitle="Battery, connection, dials, firmware and failures."
+              subtitle="Demo device only: battery, connection, dials, firmware and failures."
               onPress={() => router.push('/dev/simulator')}
             />
-          </Card>
-        </>
-      ) : null}
+          </>
+        ) : null}
+      </Card>
       <Text style={{ height: space.xl }} />
     </Screen>
   );

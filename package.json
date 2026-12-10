@@ -17,7 +17,10 @@
     "eas-build-post-install": "npx expo install --check || npx expo install --fix",
     "test:firmware": "cmake -S firmware -B firmware/build -DCMAKE_BUILD_TYPE=Release && cmake --build firmware/build && firmware/build/infono_tests firmware/build/test-results.json",
     "build:wasm": "platforms/wasm/build.sh",
-    "test:protocol": "esbuild tests/protocol/firmware-integration.test.ts --bundle --platform=node --format=cjs --outfile=.test-build/protocol.test.cjs --log-level=error && node --test .test-build/protocol.test.cjs"
+    "test:protocol": "esbuild tests/protocol/firmware-integration.test.ts --bundle --platform=node --format=cjs --outfile=.test-build/protocol.test.cjs --log-level=error && node --test .test-build/protocol.test.cjs",
+    "embed:simulator": "node tools/embed_simulator.mjs",
+    "relay": "node tools/relay/infono-relay.mjs",
+    "test:integration": "esbuild tests/protocol/app-integration.test.ts --bundle --platform=node --format=cjs --outfile=.test-build/app-integration.test.cjs --log-level=error && node --test .test-build/app-integration.test.cjs"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "2.2.0",
@@ -42,7 +45,8 @@
     "react-native-svg": "15.16.0",
     "react-native-web": "~0.21.0",
     "react-native-worklets": "~0.13.0",
-    "zustand": "^5.0.0"
+    "zustand": "^5.0.0",
+    "react-native-webview": "13.16.0"
   },
   "devDependencies": {
     "@types/node": "*",

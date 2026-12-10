@@ -1,3 +1,4 @@
+import '../src/polyfills';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -11,6 +12,7 @@ import { DialogProvider } from '../src/components/Dialogs';
 import { ToastHost } from '../src/components/Toasts';
 import { appStore, useApp } from '../src/state';
 import { colors } from '../src/theme/tokens';
+import { VirtualDeviceHost } from '../src/virtual/VirtualDeviceHost';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
@@ -43,8 +45,11 @@ export default function RootLayout() {
               <Stack.Screen name="effects/[id]" options={{ animation: 'slide_from_bottom' }} />
               <Stack.Screen name="presets/editor" options={{ animation: 'slide_from_bottom' }} />
               <Stack.Screen name="devices/pair" options={{ animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="virtual" options={{ animation: 'fade' }} />
             </Stack>
           ) : null}
+          {/* Always mounted while Virtual device mode is active: hosts the firmware (WebAssembly) and its audio. */}
+          <VirtualDeviceHost />
           <AmbientPreviewController />
           <ToastHost />
         </DialogProvider>

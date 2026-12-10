@@ -35,7 +35,7 @@ export default function HeadphoneDetail() {
           <StatusDot state={device.paired ? device.connection : 'notPaired'} />
           <Text style={type.body}>{device.paired ? CONNECTION_LABEL[device.connection] : 'Not paired'}</Text>
           <View style={{ width: 16 }} />
-          <BatteryIndicator level={battery.level} charging={battery.charging} dimmed={device.connection !== 'connected'} />
+          <BatteryIndicator level={battery.level} charging={battery.charging} dimmed={device.connection !== 'connected'} unknown={battery.known === false} />
         </View>
       </View>
       <Card padded={false} style={{ paddingHorizontal: space.lg }}>

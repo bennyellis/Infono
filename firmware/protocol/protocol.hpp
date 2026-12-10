@@ -32,7 +32,7 @@ enum Command : u16 {
   CMD_AUTH_CHALLENGE = 0x0003,   // -> 16-byte nonce
   CMD_AUTH_RESPONSE = 0x0004,    // HMAC-SHA256(secret, nonce) -> status
   CMD_GET_PARAM_TABLE = 0x0010,  // u16 start, u8 count -> entries
-  CMD_GET_PARAMS = 0x0011,       // u16 ids... (empty: u16 start index paging)
+  CMD_GET_PARAMS = 0x0011,       // u16 ids... | empty | [0xFF, u16 start] (paged dump)
   CMD_SET_PARAMS = 0x0012,       // (u16 id, f32 value)... atomic batch
   CMD_RESET_PARAMS = 0x0013,     // u8 scope
   CMD_DIAL_INPUT = 0x0020,       // u8 side, u8 kind (0 rotate, 1 press), i8 detents

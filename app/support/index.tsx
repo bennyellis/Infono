@@ -27,7 +27,7 @@ function diagnostics(): string {
   return [
     'Infono diagnostic summary (simulated hardware)',
     `App: ${Constants.expoConfig?.version ?? '1.0.0'}`,
-    `Headphones: ${d?.info.name ?? '—'} · ${d?.paired ? d.connection : 'not paired'} · battery ${d?.battery.level ?? '—'}%`,
+    `Headphones: ${d?.info.name ?? '—'} · ${d?.paired ? d.connection : 'not paired'} · battery ${d?.battery.known === false ? 'n/a (simulated)' : `${d?.battery.level ?? '—'}%`}`,
     `Firmware: ${d?.firmware.currentVersion ?? '—'}`,
     `Preset: ${s.presets.find((p) => p.id === s.activePresetId)?.name ?? 'none'}`,
     `Volumes: env ${s.audio.volumes.environment}% music ${s.audio.volumes.music}% · ANC ${s.audio.anc ? 'on' : 'off'}`,

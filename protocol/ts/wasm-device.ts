@@ -67,6 +67,8 @@ export interface RawTelemetry {
   bgRms: number;
   latencyMs: number;
   xoFreq: [[number, number], [number, number]];
+  xrunUnderruns: number;
+  xrunOverruns: number;
 }
 
 export class WasmInfonoDevice {
@@ -205,7 +207,8 @@ export class WasmInfonoDevice {
     const ancModelAttenDb: [number, number, number] = [f(), f(), f()];
     const ancResidualRms = f(), bgRms = f(), latencyMs = f();
     const xoFreq: [[number, number], [number, number]] = [[f(), f()], [f(), f()]];
-    return { seq, sampleRate, channels, drivers, monPeak, monRms, masterGrDb, masterLimitedSamples, flags, ancModelAttenDb, ancResidualRms, bgRms, latencyMs, xoFreq };
+    const xrunUnderruns = u(), xrunOverruns = u();
+    return { seq, sampleRate, channels, drivers, monPeak, monRms, masterGrDb, masterLimitedSamples, flags, ancModelAttenDb, ancResidualRms, bgRms, latencyMs, xoFreq, xrunUnderruns, xrunOverruns };
   }
 
   /** Runs the firmware's built-in measurement suite on a scratch instance. */

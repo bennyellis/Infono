@@ -401,6 +401,10 @@ extern "C" infono_u32 infono_selftest(void* mem, infono_size size, infono_test_r
     // Safety cap applies to protocol writes.
     w.begin(p, 6); w.u16_(kParams[P_SAFE_MAX_MUS_VOLUME].id); w.f32_(60.f); command(in, proto::CMD_SET_PARAMS, p, 6);
     c.add("Lowering max music volume pulls current volume down", "%", infono_param_get(in, kParams[P_MUS_VOLUME].id), 60, 60);
+    // A session that was never opened (other than local session 0) is refused.
+    { u8 fr0[64]; u32 n0 = proto::build_frame(fr0, proto::T_COMMAND, 9, proto::CMD_GET_PARAMS, nullptr, 0);
+      gLastLen = 0; infono_handle_frame(in, 2, fr0, n0);
+      c.add("Never-opened remote session refused", "status", gLastLen > proto::kHeader ? gLastFrame[proto::kHeader] : 255, proto::ST_NOT_AUTHORIZED, proto::ST_NOT_AUTHORIZED); }
     // Authentication.
     infono_session_open(in, 1, 1);
     const u8 secret[6] = {'1', '2', '3', '4', '5', '6'};
@@ -428,6 +432,8 @@ extern "C" infono_u32 infono_selftest(void* mem, infono_size size, infono_test_r
     c.add("Left single press toggles env mute", "", infono_param_get(in, kParams[P_ENV_MUTE].id), 1, 1);
     infono_dial_press(in, 0, 2000); infono_dial_press(in, 0, 2200); infono_tick(in, 2700);
     c.add("Left double press toggles ANC (default action), mute unchanged", "", infono_param_get(in, kParams[P_ANC_ENABLE].id) + 10 * infono_param_get(in, kParams[P_ENV_MUTE].id), 10, 10);
+    infono_dial_rotate(in, 0, 1); infono_dial_rotate(in, 0, -1);
+    c.add("Turning a muted channel up unmutes it", "", infono_param_get(in, kParams[P_ENV_MUTE].id), 0, 0);
     setp(in, P_DIAL_L_LOCK, 1);
     infono_dial_rotate(in, 0, 5);
     c.add("Rotation lock blocks the dial", "%", infono_param_get(in, kParams[P_ENV_VOLUME].id), 52, 52);

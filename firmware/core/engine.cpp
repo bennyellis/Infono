@@ -351,6 +351,7 @@ void Engine::publish_telemetry() {
     t.xo_freq[c][0] = p.get(xo_param(c, P_XO_ENV_LOW_FREQ));
     t.xo_freq[c][1] = p.get(xo_param(c, P_XO_ENV_HIGH_FREQ));
   }
+  t.xrun_underruns = xrunUnder; t.xrun_overruns = xrunOver;
   accFrames = 0;
   atomic_store_rel(const_cast<u32*>(&telemSeq), seq);
 }

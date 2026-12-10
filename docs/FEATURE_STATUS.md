@@ -4,6 +4,9 @@
 **Simulated** — fully interactive and realistic, but the "device" side is the mock adapter.
 **Hardware-dependent** — needs real headphones, firmware or a decision listed in BLUETOOTH_INTEGRATION.md.
 
+The app now has four device modes (Settings › Device Mode). "Simulated" below refers to **Demo** mode (the scripted mock adapter).
+In **Virtual** and **Remote** modes the same controls drive the real Infono firmware core (see the table at the end).
+
 | Area | Feature | Status | Notes |
 | --- | --- | --- | --- |
 | App | Navigation, tabs, support, safe areas, animations, accessibility labels | Functional | |
@@ -33,3 +36,27 @@
 | Dev | Hardware simulator (battery, link loss, dials, multipoint, firmware, latency, failures) | Functional | |
 | Hardware | Real Bluetooth control, DSP processing, OTA firmware, real battery / dial input | Hardware-dependent | `BluetoothInfonoDeviceAdapter` placeholder |
 | Hardware | Model name, serial format, LED behaviour, prompt languages, warranty | Hardware-dependent | Shown as "to be confirmed" / "proposed" |
+
+## Device modes (firmware integration)
+
+| Mode | What runs | Status | Notes |
+| --- | --- | --- | --- |
+| Demo (no audio) | `MockInfonoDeviceAdapter` | Functional | Original behaviour; the only mode with simulated battery, multipoint sources and firmware-update flows. Default. |
+| Virtual device | Real firmware (WebAssembly) in an embedded simulator page (`react-native-webview`) on the phone | Implemented — device runtime not verified here | Mic → environmental channel, demo audio → music channel, 12 driver signals. Needs the simulator page embedded (`npm run embed:simulator`). |
+| Remote desktop simulator | Real firmware in the desktop simulator, reached via `tools/relay/infono-relay.mjs` | Implemented; relay + auth tested end-to-end in Node | PIN-authenticated (HMAC-SHA256 in firmware). Local network only, not encrypted. |
+| Physical headphones | `createPhysicalPlaceholderAdapter` | Hardware-dependent | Reports that no compatible hardware exists. Never simulates a connection. |
+| Engineering mode | Settings › General › Developer | Implemented | Firmware identity, live driver telemetry, protocol log; opens the simulator's engineering view in Virtual mode. |
+
+### Firmware-backed modes (Virtual / Remote)
+
+| Feature | Status | Notes |
+| --- | --- | --- |
+| Volumes, mutes, ANC flag, all effects, background noise, presets, conversation mode | Functional | Written to firmware parameters and validated there; real audio changes (integration-tested). |
+| Dial tester | Functional | Goes through the firmware's dial handling (detents, locks, single/double press window). |
+| Safety limits | Functional | Enforced by the firmware too; clamped values are adopted by the app. |
+| Changes from other interfaces | Functional | Desktop UI / dials changes are adopted live. |
+| Battery | Not available | Shown as "N/A" — the simulator has no battery and never invents a level. |
+| Audio sources / multipoint | Not available | Not part of protocol v1; commands report "unsupported". |
+| Firmware update | Not available | OTA needs physical hardware; the firmware screen explains this. |
+| Power / LED / voice-prompt settings | App-side only | Stored by the adapter; no firmware representation yet. |
+| ANC | Flag only | The firmware's ANC model is conceptual; no physical cancellation can be demonstrated. |

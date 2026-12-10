@@ -79,7 +79,8 @@ struct StereoFilter {
 // jumps that move the perceived pitch by up to ~1-2 %; with it the error is a few
 // cents. Constant memory, no FFT, latency ~ grain/2 + 5 ms (~25 ms).
 struct PitchShifter {
-  static constexpr u32 kLen = 8192;  // >= grain + 2 * search + margin at INFONO_MAX_SAMPLE_RATE
+  // >= grain + 2 * search + margin at INFONO_MAX_SAMPLE_RATE (4096 suffices up to 48 kHz)
+  static constexpr u32 kLen = INFONO_MAX_SAMPLE_RATE <= 48000 ? 4096 : 8192;
   static_assert(kLen >= (u32)(0.052 * INFONO_MAX_SAMPLE_RATE) + 16, "pitch buffer too small");
   float buf[2][kLen];
   u32 w;

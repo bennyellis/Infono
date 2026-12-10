@@ -1,8 +1,15 @@
 # Infono — mobile app
 
-Companion app for the Infono Bluetooth headphones (in development). The app is complete and runs on iOS and Android, but every
-headphone function goes through a **simulated hardware layer** (`MockInfonoDeviceAdapter`), so it works without any physical device.
-It never reads or changes the phone's real Bluetooth connections.
+Companion app for the Infono Bluetooth headphones (in development). It runs on iOS and Android and can talk to four kinds of device
+(Settings › Device Mode):
+
+- **Virtual device** — the real Infono firmware core (C++, compiled to WebAssembly) runs on the phone inside an embedded simulator page.
+  Your microphone feeds the environmental channel, demo audio feeds the music channel, and all twelve virtual driver signals are computed.
+- **Remote desktop simulator** — the phone controls the firmware running in the desktop simulator through a small local relay.
+- **Physical headphones** — reserved for future hardware; it says plainly that no compatible headphones exist yet.
+- **Demo (no audio)** — the original scripted device (`MockInfonoDeviceAdapter`); default, no microphone or Bluetooth access.
+
+The app never reads or changes the phone's real Bluetooth connections.
 
 - React Native + Expo (SDK 58) + TypeScript, Expo Router
 - Zustand (single shared store) with AsyncStorage persistence
@@ -42,7 +49,9 @@ npx expo install -- --save-dev typescript @types/react @types/node eslint eslint
 ```bash
 npm run typecheck      # tsc --noEmit (strict)
 npm run lint           # expo lint (ESLint 9 flat config)
-npm test               # logic tests: simulated hardware, store, presets, safety, persistence, DSP
+npm test               # logic tests: simulated hardware, store, presets, safety, persistence, DSP, firmware mapping
+npm run test:protocol  # protocol client <-> WebAssembly firmware
+npm run test:integration  # app adapter + store <-> real firmware; remote mode through the relay
 npm run doctor         # expo-doctor dependency check
 ```
 
@@ -57,6 +66,51 @@ Everything in the app runs in Expo Go — no native modules beyond the Expo SDK 
   dials, simulate a second device connecting, choose firmware outcomes, add latency and force command failures.
 - **Dial tester**: Settings › Dial Controls. Rotate a knob, tap once or twice. Input goes through the simulated hardware, so dial locks and
   volume limits behave as they will on real headphones.
+
+## Device modes
+
+### Virtual device (firmware on the phone)
+
+The simulator page (built by the web-simulator workstream into `simulator/web/dist/infono-simulator.inline.html`, with the firmware
+`.wasm` inlined) is embedded into the app:
+
+```bash
+npm run build:wasm          # firmware -> simulator/web/firmware/infono.wasm (needs clang + wasm-ld)
+# build the web simulator (see simulator/web/README.md), then:
+npm run embed:simulator     # -> src/virtual/simulatorHtml.generated.ts
+```
+
+The page runs in a `react-native-webview` that stays mounted (invisible) at the root layout while Virtual mode is active, so audio keeps
+running between screens; "Open the virtual Infono" shows it full screen. App ⇄ page messages: `{t:'ready'}`, `{t:'frame', b:<base64>}`
+(both directions), optional `{t:'media'}` / `{t:'view'}` — see `src/virtual/bridge.ts`.
+
+- `react-native-webview` is supported in **Expo Go**, so Virtual mode works there; `getUserMedia` inside the WebView needs iOS 14.5+ and
+  Android System WebView with microphone permission. The app asks for `RECORD_AUDIO` on Android before loading the page; iOS shows the
+  `NSMicrophoneUsageDescription` prompt (set in `app.json`) on first use.
+- Use wired headphones. Live microphone monitoring is opt-in inside the simulator; all processing stays on the phone.
+
+### Remote desktop simulator
+
+```bash
+npm run relay               # node tools/relay/infono-relay.mjs  (ws://0.0.0.0:8787, no dependencies)
+```
+
+Open the desktop simulator, enable phone control (it joins the relay as `role=device` in a room and shows a 6-digit PIN), then on the
+phone: Settings › Device Mode › Remote desktop simulator → relay address (e.g. `192.168.1.20:8787`), room, PIN → Connect.
+
+Relay contract (for the desktop page): `ws://HOST:8787/?role=device&room=ROOM`; it receives `[0xFF, sid, 1|0]` when a phone session
+opens/closes and `[sid, …frame]` for each protocol frame; it answers with `[sid, …frame]` (`sid = 0xFE` broadcasts). The device must
+open firmware session `sid` with authentication required and set the PIN as the pairing secret.
+
+The relay only forwards bytes; the PIN authenticates the phone to the firmware (HMAC-SHA256 challenge). Traffic is **not encrypted** —
+use a trusted local network. Android release builds block cleartext `ws://` by default; for LAN use in a release build enable cleartext
+traffic (e.g. `expo-build-properties` → `android.usesCleartextTraffic`) or serve the relay behind `wss://`. iOS asks for local-network
+access (`NSLocalNetworkUsageDescription`).
+
+### Engineering mode
+
+Settings › General › Developer › Engineering mode. Shows firmware version, session state, live driver levels from firmware telemetry and a
+protocol log; in Virtual mode it also opens the simulator's engineering view.
 
 ## Building standalone apps
 
@@ -81,6 +135,10 @@ npx expo run:ios --configuration Release    # needs macOS + Xcode
 
 Bundle identifiers are `com.infono.app` on both platforms (`app.json`). Change them before publishing if Infono uses a different domain.
 
+iOS: builds for a physical iPhone need an Apple Developer team for signing (EAS handles certificates; for `expo run:ios --device` set your
+team in Xcode). Microphone (`NSMicrophoneUsageDescription`) and local-network usage strings are already in `app.json`; App Store review
+expects the microphone purpose string to match what the app does.
+
 ## Project structure
 
 ```
@@ -94,7 +152,9 @@ app/                        Expo Router screens
   demo.tsx                  Optional phone-side audio demonstration
   dev/simulator.tsx         Developer hardware simulator
 src/
-  hardware/                 InfonoDeviceAdapter interface, MockInfonoDeviceAdapter, Bluetooth placeholder, dial logic
+  hardware/                 InfonoDeviceAdapter, Mock adapter, FirmwareInfonoDeviceAdapter (protocol v1), device modes,
+                            firmware parameter mapping, transports (WebSocket relay), physical-mode placeholder
+  virtual/                  Virtual device: WebView host, bridge, embedded simulator page (generated)
   state/                    Zustand store, persistence, selectors, command queue
   audio/                    Audio parameter defaults, built-in presets, EQ curves, demo DSP, WAV encoder, phone player
   components/               Reusable UI library (Slider, Toggle, Segmented, Card, Sheet, dialogs, PIN pad, tab bar, status)

@@ -34,6 +34,7 @@ void Device::init(const infono_hal* h, float sampleRate) {
   lastChangeMs = nowMs = 0;
   storageErrors = 0;
   changedCount = 0;
+  lastBatteryMs = 0; lastBatteryLevel = 0xFF; lastBatteryCharging = 0xFF;
   load_settings();
   load_presets();
   engine.init(sampleRate, ctrl);
@@ -121,6 +122,8 @@ void Device::dial_rotate(int side, int detents) {
     float want = ctrl.v[vi] + (float)(detents * kStep[fw_clamp(ctrl.geti(P_DIAL_SENSITIVITY), 0, 2)]);
     if (want > cap || want < 0) result = DIAL_LIMITED;
     set_param(vi, fw_clamp(want, 0.f, cap), nullptr);
+    int mi = side ? P_MUS_MUTE : P_ENV_MUTE;     // turning a muted channel up unmutes it (matches the app)
+    if (detents > 0 && ctrl.getb(mi)) set_param(mi, 0.f, nullptr);
     commit_changes(ORIGIN_HARDWARE, -1);
   }
   u8 p[5] = {(u8)side, 0, (u8)(i8)detents, DA_NONE, result};
@@ -187,6 +190,15 @@ void Device::tick(u32 now) {
       run_dial_action(s, action);
       u8 p[5] = {(u8)s, 1, 1, action, DIAL_OK};
       notify_all(NTF_DIAL_EVENT, p, 5, -1, false);
+    }
+  }
+  if (hal.battery && now - lastBatteryMs >= 10000) {
+    lastBatteryMs = now;
+    u8 lvl = 0, chg = 0;
+    if (hal.battery(hal.user, &lvl, &chg) && (lvl != lastBatteryLevel || chg != lastBatteryCharging)) {
+      lastBatteryLevel = lvl; lastBatteryCharging = chg;
+      u8 p[2] = {lvl, chg};
+      notify_all(NTF_BATTERY, p, 2, -1, false);
     }
   }
   if (queueOverflow) {  // re-send everything once the queue has drained
@@ -369,7 +381,14 @@ u32 Device::build_telemetry(u8* out, u32 cap) {
 void Device::handle_frame(u32 session, const u8* data, u32 len) {
   if (session >= (u32)kMaxSessions) return;
   Session& se = sessions[session];
-  if (!se.open) session_open(session, false);
+  if (!se.open) {
+    // Only session 0 (the local, in-process control channel) may be used without an
+    // explicit infono_session_open(). Remote transports must open their sessions first,
+    // with authentication required, so a forgotten open can never bypass auth.
+    if (session != 0) { u16 seq = len >= 6 ? (u16)(data[4] | data[5] << 8) : 0, cmd = len >= 8 ? (u16)(data[6] | data[7] << 8) : 0;
+      respond_status(session, seq, cmd, ST_NOT_AUTHORIZED); return; }
+    session_open(0, false);
+  }
   ParsedFrame f;
   u8 st = parse_frame(data, len, &f);
   if (st != ST_OK) {
@@ -438,7 +457,10 @@ void Device::handle_frame(u32 session, const u8* data, u32 len) {
       break;
     }
     case CMD_GET_PARAMS: {
-      if (r.left() == 0 || r.left() == 2) {
+      // Paging form: empty payload (from index 0) or [0xFF, u16 start index].
+      // Id-list form: an even number of bytes (u16 ids).
+      if (r.left() == 0 || (r.left() == 3 && f.payload[0] == 0xFF)) {
+        if (r.left()) r.u8_();
         u16 start = r.left() ? r.u16_() : 0;
         w.u16_((u16)P_COUNT);
         for (u32 i = start; i < (u32)P_COUNT && w.len + 6 <= kMaxPayload; ++i) { w.u16_(kParams[i].id); w.f32_(ctrl.v[i]); }

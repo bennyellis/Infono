@@ -1,0 +1,16 @@
+sequenceDiagram
+  participant UI as App / simulator UI / dial
+  participant T as Transport (BLE, WebSocket, WebView, in-process)
+  participant FW as Firmware control context
+  participant Q as Lock-free queue
+  participant A as Audio context
+  UI->>T: SET_PARAMS frame (seq n)
+  T->>FW: infono_handle_frame()
+  FW->>FW: validate id, clamp, quantise, safety caps
+  FW->>Q: push(index, value)
+  FW-->>T: RESPONSE seq n (status, applied values)
+  FW-->>T: PARAMS_CHANGED to every other session
+  A->>Q: pop at next block boundary
+  A->>A: recompute dirty modules, ramp gains
+  A-->>FW: telemetry (seqlock)
+  FW-->>T: TELEMETRY notifications

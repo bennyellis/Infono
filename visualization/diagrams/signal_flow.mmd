@@ -1,0 +1,19 @@
+flowchart TB
+  subgraph ENV["Environmental channel (teal)"]
+    direction TB
+    M[External microphones] --> EG[Input gain] --> NG[Noise gate] --> EF[HPF / LPF] --> EQ1[10-band EQ] --> PS1[Pitch] --> C1[Compressor] --> R1[Reverb] --> B1[Balance] --> V1[Volume x mute<br/>safety cap] --> L1[Channel limiter]
+  end
+  subgraph MUS["Music / device channel (blue)"]
+    direction TB
+    BT[Bluetooth / device audio] --> MG[Input gain] --> NG2[Noise gate] --> MF[HPF / LPF] --> EQ2[10-band EQ] --> PS2[Pitch] --> C2[Compressor] --> R2[Reverb] --> B2[Balance] --> V2[Volume x mute<br/>safety cap] --> L2[Channel limiter]
+  end
+  BG[Background noise<br/>white/pink/brown/...] -. routed to one channel .-> MG
+  L1 --> XE[2x 3-way crossover<br/>L / R] --> DE["6 env drivers<br/>L/R x low/mid/high"]
+  L2 --> XM[2x 3-way crossover<br/>L / R] --> DM["6 music drivers<br/>L/R x low/mid/high"]
+  DE --> DP[Per-driver gain, delay, polarity,<br/>phase, mute/solo, limiter, meters]
+  DM --> DP
+  DP --> HW[12 DAC / amplifier paths<br/>on hardware]
+  DP --> MON[Simulator only: stereo monitoring downmix<br/>live-mic opt-in, feedback protection,<br/>emergency mute, master limiter]
+  style ENV fill:#e6f5f3,stroke:#2a9d8f
+  style MUS fill:#e8ecfb,stroke:#4361ee
+  style MON fill:#fff4e5,stroke:#e76f51

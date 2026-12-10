@@ -64,7 +64,7 @@ function HeadphoneCard() {
       <PressableScale
         onPress={() => router.push('/devices/headphones')}
         scaleTo={0.99}
-        accessibilityLabel={`${device.info.name}, ${CONNECTION_LABEL[device.connection]}, battery ${device.battery.level} percent`}
+        accessibilityLabel={`${device.info.name}, ${CONNECTION_LABEL[device.connection]}, ${device.battery.known === false ? 'no battery reported' : `battery ${device.battery.level} percent`}`}
         accessibilityHint="Shows device details"
         style={styles.hpTop}
       >
@@ -77,7 +77,7 @@ function HeadphoneCard() {
             <StatusDot state={device.connection} />
             <Text style={[type.body, { fontSize: 17 }]}>{CONNECTION_LABEL[device.connection]}</Text>
           </View>
-          <BatteryIndicator level={device.battery.level} charging={device.battery.charging} dimmed={!connected} />
+          <BatteryIndicator level={device.battery.level} charging={device.battery.charging} dimmed={!connected} unknown={device.battery.known === false} />
         </View>
         <ChevronRight size={22} color={colors.text} />
       </PressableScale>

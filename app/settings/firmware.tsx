@@ -25,7 +25,7 @@ function Progress({ value }: { value: number }) {
 export default function FirmwareUpdate() {
   const fw = useApp((s) => s.device?.firmware);
   const connection = useApp((s) => s.device?.connection);
-  const battery = useApp((s) => s.device?.battery.level ?? 0);
+  const battery = useApp((s) => (s.device?.battery.known === false ? 100 : s.device?.battery.level ?? 0));
   const check = useApp((s) => s.checkFirmware);
   const update = useApp((s) => s.updateFirmware);
   const { confirm } = useDialogs();

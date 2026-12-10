@@ -30,7 +30,8 @@ import type { DeviceListener, DeviceSnapshot, DiscoveredDevice, ScanHandle } fro
  * - No method here assumes a particular Bluetooth profile or message format.
  */
 export interface InfonoDeviceAdapter {
-  readonly kind: 'mock' | 'bluetooth';
+  /** mock = scripted demo device, virtual = firmware running on this phone, remote = firmware on a desktop simulator. */
+  readonly kind: 'mock' | 'bluetooth' | 'virtual' | 'remote';
 
   /** Load persisted state / open the transport. Resolves with the initial snapshot. */
   init(): Promise<DeviceSnapshot>;
@@ -92,6 +93,18 @@ export interface InfonoDeviceAdapter {
 
   /** Present only on simulated hardware. Used by the developer simulator and the dial tester. */
   readonly simulator?: HardwareSimulator;
+
+  /**
+   * Stand-in for the physical dials (dial tester). Present on the mock and on firmware-backed
+   * virtual / remote devices, where input goes through the firmware's own dial handling.
+   */
+  readonly dialInput?: DialInput;
+}
+
+export interface DialInput {
+  /** Rotate by a number of detents (positive = clockwise / louder). */
+  rotateDial(side: DialSide, detents: number): void;
+  pressDial(side: DialSide, gesture: DialGesture): void;
 }
 
 export type FirmwareScenario = 'updateAvailable' | 'upToDate' | 'failDownload';

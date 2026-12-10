@@ -53,9 +53,9 @@ export default function PowerBattery() {
     <Screen header={<SubHeader title="Power & Battery" />}>
       {battery ? (
         <Card style={styles.batt}>
-          <BatteryIndicator level={battery.level} charging={battery.charging} width={56} dimmed={!connected} />
+          <BatteryIndicator level={battery.level} charging={battery.charging} width={56} dimmed={!connected} unknown={battery.known === false} />
           <Text style={[type.caption, { flex: 1, textAlign: 'right' }]}>
-            {!connected ? 'Last known level' : battery.charging ? `Charging to ${power.chargeLimit}%` : 'Headphone battery'}
+            {battery.known === false ? 'Simulated device — no battery' : !connected ? 'Last known level' : battery.charging ? `Charging to ${power.chargeLimit}%` : 'Headphone battery'}
           </Text>
         </Card>
       ) : null}

@@ -22,7 +22,7 @@ export const Cmd = {
   AUTH_CHALLENGE: 0x0003,
   AUTH_RESPONSE: 0x0004,
   GET_PARAM_TABLE: 0x0010,
-  GET_PARAMS: 0x0011,
+  GET_PARAMS: 0x0011,          // [] or [0xFF, u16 start] = paged dump; [u16 id]* = selected ids
   SET_PARAMS: 0x0012,
   RESET_PARAMS: 0x0013,
   DIAL_INPUT: 0x0020,
@@ -427,7 +427,7 @@ export class InfonoClient {
   async refreshAll(): Promise<ParamValues> {
     let start = 0;
     for (;;) {
-      const p = await this.request(Cmd.GET_PARAMS, new Writer().u16(start).done());
+      const p = await this.request(Cmd.GET_PARAMS, new Writer().u8(0xff).u16(start).done());
       const r = new Reader(p); r.u8();
       const total = r.u16();
       const page = decodeParamList(p, 3);

@@ -54,13 +54,21 @@ export function BatteryIndicator({
   width = 42,
   showLabel = true,
   dimmed,
+  unknown,
 }: {
   level: number;
   charging?: boolean;
   width?: number;
   showLabel?: boolean;
   dimmed?: boolean;
+  /** The device has no battery to report (virtual / remote firmware simulator). */
+  unknown?: boolean;
 }) {
+  if (unknown) {
+    level = 0;
+    charging = false;
+    dimmed = true;
+  }
   const height = Math.round(width * 0.48);
   const fill = useSharedValue(level);
   const blink = useSharedValue(1);
@@ -79,7 +87,7 @@ export function BatteryIndicator({
   const inner = width - 8;
   const fillStyle = useAnimatedStyle(() => ({ width: Math.max(2, (inner * fill.value) / 100), opacity: blink.value }));
   return (
-    <View style={styles.battRow} accessible accessibilityLabel={`Battery ${level} percent${charging ? ', charging' : ''}`}>
+    <View style={styles.battRow} accessible accessibilityLabel={unknown ? 'Battery not available on a simulated device' : `Battery ${level} percent${charging ? ', charging' : ''}`}>
       <View style={[styles.battBody, { width, height, borderColor: color }]}>
         <Animated.View style={[{ height: height - 8, backgroundColor: color, borderRadius: 3 }, fillStyle]} />
         {charging ? (
@@ -92,7 +100,7 @@ export function BatteryIndicator({
       </View>
       <View style={[styles.battCap, { height: height * 0.4, backgroundColor: color }]} />
       {showLabel ? (
-        <Text style={[type.body, { fontSize: 17, marginLeft: 8, color: dimmed ? colors.textMuted : colors.text }]}>{level}%</Text>
+        <Text style={[type.body, { fontSize: 17, marginLeft: 8, color: dimmed ? colors.textMuted : colors.text }]}>{unknown ? 'N/A' : `${level}%`}</Text>
       ) : null}
     </View>
   );

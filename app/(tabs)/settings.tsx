@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router, type Href } from 'expo-router';
-import { BatteryCharging, Download, Headphones, LayoutGrid, ShieldCheck, SlidersHorizontal } from 'lucide-react-native';
+import { BatteryCharging, Cpu, Download, Headphones, LayoutGrid, ShieldCheck, SlidersHorizontal } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,6 +14,13 @@ import { colors, space, type } from '../../src/theme/tokens';
 const ICON = { size: 34, color: colors.text, strokeWidth: 1.5 };
 
 const CATEGORIES: { title: string; subtitle: string; href: Href; icon: ReactNode; area?: ProtectedArea }[] = [
+  {
+    title: 'Device Mode',
+    subtitle: 'Virtual device, desktop simulator or headphones',
+    href: '/settings/device-mode',
+    icon: <Cpu {...ICON} />,
+    area: 'settings',
+  },
   { title: 'General', subtitle: 'Language, information and reset', href: '/settings/general', icon: <LayoutGrid {...ICON} /> },
   {
     title: 'Dial Controls',

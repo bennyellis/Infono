@@ -21,7 +21,8 @@ function Knob({ side, disabled }: { side: DialSide; disabled: boolean }) {
   const accum = useRef(0);
   const center = SIZE / 2;
 
-  const sim = getDeviceAdapter().simulator;
+  // Mock device or the firmware (virtual / remote): both accept dial input like the physical encoders.
+  const sim = getDeviceAdapter().dialInput;
 
   const pointerAngle = (x: number, y: number) => (Math.atan2(y - center, x - center) * 180) / Math.PI;
 

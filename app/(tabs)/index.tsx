@@ -19,6 +19,7 @@ function StatusRow() {
   const paired = useApp((s) => s.device?.paired ?? false);
   const battery = useApp((s) => s.device?.battery.level ?? 0);
   const charging = useApp((s) => s.device?.battery.charging ?? false);
+  const batteryUnknown = useApp((s) => s.device?.battery.known === false);
   const connected = connection === 'connected';
   return (
     <View style={styles.status}>
@@ -29,7 +30,7 @@ function StatusRow() {
       {paired ? (
         <>
           <View style={styles.sep} />
-          <BatteryIndicator level={battery} charging={charging} dimmed={!connected} />
+          <BatteryIndicator level={battery} charging={charging} dimmed={!connected} unknown={batteryUnknown} />
         </>
       ) : null}
     </View>

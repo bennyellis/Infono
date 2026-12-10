@@ -60,3 +60,19 @@ the first real launch. Please run the checklist below and report anything that m
     the control snaps back.
 15. Support: open each topic and each troubleshooting flow; "Share diagnostic summary" opens the share sheet.
 16. General › Factory reset (two confirmations) returns everything to defaults.
+
+## Firmware, protocol and simulator tests (added with the firmware core)
+
+| Suite | Command | Result at time of writing |
+| --- | --- | --- |
+| Firmware measurement suite + host performance (native) | `npm run test:firmware` | 60 / 60 pass |
+| Same measurement suite inside WebAssembly | `npm run test:protocol` (last test) and the simulator's Engineering › Self-test | pass (57 in-wasm measurements) |
+| TS protocol client ↔ wasm firmware | `npm run test:protocol` | 8 / 8 pass |
+| App adapter + store ↔ wasm firmware, WebView bridge, LAN relay with PIN auth | `npm run test:integration` | 11 / 11 pass |
+| App ↔ firmware parameter mapping | `npm test` (`tests/firmwareMapping.test.ts`) | 7 / 7 pass |
+| Existing app suites (adapter, store, DSP) | `npm test` | 13 + 14 + 4 pass |
+| Browser simulator end-to-end (headless Chromium, fake mic) | `python3 simulator/web/tests/e2e.py /tmp/shots` | pass, no console errors |
+
+Results are measured, not asserted: each firmware test compares a numerical measurement against an acceptance
+window (see `firmware/build/test-results.json`). Not yet tested: the Expo app in a real React Native runtime
+(no `node_modules` in the build environment), Safari / real phones, and anything that needs physical hardware.
